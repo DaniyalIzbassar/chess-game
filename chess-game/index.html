@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Шахмат — Chess.com стиліндегі веб-ойын</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+            <path d="M12 2a3.5 3.5 0 0 0-3.5 3.5c0 1.21.62 2.28 1.56 2.91C8.32 9.4 7 11.18 7 13.3c0 1.44.62 2.74 1.61 3.64C6.65 17.89 5 19.66 5 22h14c0-2.34-1.65-4.11-3.61-5.06A4.97 4.97 0 0 0 17 13.3c0-2.12-1.32-3.9-3.06-4.89A3.49 3.49 0 0 0 15.5 5.5 3.5 3.5 0 0 0 12 2z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Шахмат</span>
+          <span class="brand-badge">Pro Arena</span>
+        </div>
+      </div>
+
+      <div class="status-pill" id="statusPill" role="status" aria-live="polite">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Ақтардың жүрісі</span>
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="evalToggleBtn" type="button" title="Позиция бағалау жолағын қосу/өшіру" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="6" height="18" rx="1"/>
+            <rect x="14" y="9" width="6" height="12" rx="1"/>
+          </svg>
+          <span>Бағалау</span>
+        </button>
+
+        <button class="icon-btn" id="soundToggleBtn" type="button" title="Дыбысты қосу/өшіру" aria-pressed="true">
+          <svg id="soundOnIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="soundOffIcon" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+          <span>Дыбыс</span>
+        </button>
+
+        <button class="icon-btn" id="headerFlipBtn" type="button" title="Тақтаны айналдыру (F)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 16V4m0 0L3 8m4-4l4 4"/>
+            <path d="M17 8v12m0 0l4-4m-4 4l-4-4"/>
+          </svg>
+          <span>Айналдыру</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Chess Layout -->
+    <main class="main-layout">
+      <!-- Board Stage -->
+      <section class="board-stage" aria-label="Шахмат тақтасы">
+        <div class="board-with-eval">
+          <!-- Optional Evaluation Bar -->
+          <div class="eval-bar-wrap hidden" id="evalBarWrap" aria-label="Позиция бағасы">
+            <div class="eval-bar" id="evalBar">
+              <div class="eval-fill-white" id="evalFillWhite" style="height: 50%"></div>
+              <span class="eval-score" id="evalScore">0.0</span>
+            </div>
+          </div>
+
+          <div class="board-column">
+            <!-- Top Player Bar -->
+            <div class="player-bar" id="topPlayerBar">
+              <div class="player-info">
+                <div class="player-avatar" id="topAvatar"></div>
+                <div class="player-meta">
+                  <div class="player-name-row">
+                    <span class="player-name" id="topPlayerName">Қаралар</span>
+                    <span class="player-tag hidden" id="topPlayerTag">AI</span>
+                  </div>
+                  <div class="captured-row">
+                    <div class="captured-pieces" id="topCaptured"></div>
+                    <span class="material-adv hidden" id="topMaterialAdv"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="clock-box" id="topClock">05:00</div>
+            </div>
+
+            <!-- 8x8 Board Container -->
+            <div class="board-wrapper" id="boardWrapper">
+              <div class="chessboard" id="chessboard" role="grid" aria-label="8x8 шахмат тақтасы"></div>
+
+              <!-- Pawn Promotion Popover -->
+              <div class="promotion-overlay hidden" id="promotionOverlay" role="dialog" aria-label="Пешканы айналдыру">
+                <div class="promotion-menu" id="promotionMenu"></div>
+              </div>
+            </div>
+
+            <!-- Bottom Player Bar -->
+            <div class="player-bar" id="bottomPlayerBar">
+              <div class="player-info">
+                <div class="player-avatar" id="bottomAvatar"></div>
+                <div class="player-meta">
+                  <div class="player-name-row">
+                    <span class="player-name" id="bottomPlayerName">Ақтар</span>
+                    <span class="player-tag hidden" id="bottomPlayerTag">Сіз</span>
+                  </div>
+                  <div class="captured-row">
+                    <div class="captured-pieces" id="bottomCaptured"></div>
+                    <span class="material-adv hidden" id="bottomMaterialAdv"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="clock-box" id="bottomClock">05:00</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar Panel -->
+      <aside class="sidebar" aria-label="Ойын панелі">
+        <!-- Settings & Controls Card -->
+        <div class="panel-card settings-card">
+          <div class="panel-header">
+            <h2 class="panel-title">Ойын баптаулары</h2>
+          </div>
+
+          <!-- Game Mode Selector -->
+          <div class="control-group">
+            <label class="control-label">Ойын режимі</label>
+            <div class="segmented-control" id="modeSelector">
+              <button type="button" class="seg-btn active" data-mode="2p">Екі ойыншы (бір экранда)</button>
+              <button type="button" class="seg-btn" data-mode="bot">Ботқа қарсы ойнау</button>
+            </div>
+          </div>
+
+          <!-- Bot Settings (Visible when Bot mode is selected) -->
+          <div class="bot-settings hidden" id="botSettings">
+            <div class="control-row">
+              <div class="control-group half">
+                <label class="control-label">Бот деңгейі</label>
+                <div class="pill-group" id="difficultySelector">
+                  <button type="button" class="pill-btn" data-diff="easy">Жеңіл</button>
+                  <button type="button" class="pill-btn active" data-diff="medium">Орташа</button>
+                  <button type="button" class="pill-btn" data-diff="hard">Қиын</button>
+                </div>
+              </div>
+
+              <div class="control-group half">
+                <label class="control-label">Сіздің түсіңіз</label>
+                <div class="pill-group" id="sideSelector">
+                  <button type="button" class="pill-btn active" data-side="w">Ақтар</button>
+                  <button type="button" class="pill-btn" data-side="b">Қаралар</button>
+                  <button type="button" class="pill-btn" data-side="random" title="Кездейсоқ">?</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Time Control -->
+          <div class="control-group">
+            <label class="control-label">Уақыт бақылауы (таймер)</label>
+            <div class="pill-group" id="timeSelector">
+              <button type="button" class="pill-btn" data-minutes="3">3 мин</button>
+              <button type="button" class="pill-btn active" data-minutes="5">5 мин</button>
+              <button type="button" class="pill-btn" data-minutes="10">10 мин</button>
+              <button type="button" class="pill-btn" data-minutes="0">Шексіз</button>
+            </div>
+          </div>
+
+          <!-- Primary & Secondary Action Buttons -->
+          <div class="action-buttons">
+            <button type="button" class="btn-primary-green" id="newGameBtn">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+              <span>Жаңа ойын</span>
+            </button>
+
+            <div class="secondary-actions">
+              <button type="button" class="btn-secondary" id="undoBtn" title="Жүрісті артқа қайтару (Ctrl+Z)">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 14L4 9l5-5"/>
+                  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
+                </svg>
+                <span>Артқа қайтару</span>
+              </button>
+
+              <button type="button" class="btn-secondary" id="flipBtn" title="Тақтаны айналдыру (F)">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 16V4m0 0L3 8m4-4l4 4"/>
+                  <path d="M17 8v12m0 0l4-4m-4 4l-4-4"/>
+                </svg>
+                <span>Айналдыру</span>
+              </button>
+
+              <button type="button" class="btn-secondary btn-danger-subtle" id="resignBtn" title="Ойыннан берілу">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                  <line x1="4" y1="22" x2="4" y2="15"/>
+                </svg>
+                <span>Берілу</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Move History Card -->
+        <div class="panel-card history-card">
+          <div class="panel-header history-header">
+            <h2 class="panel-title">Жүрістер тарихы</h2>
+            <span class="move-counter" id="moveCounter">0 жүріс</span>
+          </div>
+
+          <div class="review-banner hidden" id="reviewBanner">
+            <span>Ертерек жүрісті қарап отырсыз</span>
+            <button type="button" class="review-return-btn" id="returnLiveBtn">Қазіргіге оралу</button>
+          </div>
+
+          <div class="move-list-scroll" id="moveListScroll">
+            <div class="move-list-empty" id="moveListEmpty">
+              Ойынды бастау үшін алғашқы жүрісті жасаңыз
+            </div>
+            <div class="move-list-grid" id="moveListGrid"></div>
+          </div>
+
+          <div class="history-nav">
+            <button type="button" class="nav-btn" id="navFirstBtn" title="Бастапқы позиция">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="11 17 6 12 11 7"/>
+                <line x1="18" y1="17" x2="18" y2="7"/>
+              </svg>
+            </button>
+            <button type="button" class="nav-btn" id="navPrevBtn" title="Алдыңғы жүріс (←)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+            </button>
+            <button type="button" class="nav-btn" id="navNextBtn" title="Келесі жүріс (→)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <button type="button" class="nav-btn" id="navLastBtn" title="Соңғы позиция">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="13 17 18 12 13 7"/>
+                <line x1="6" y1="17" x2="6" y2="7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div class="modal-backdrop hidden" id="gameOverModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-banner" id="modalBanner">
+        <div class="modal-trophy" id="modalTrophy"></div>
+        <h2 class="modal-title" id="modalTitle">Ойын аяқталды</h2>
+        <p class="modal-subtitle" id="modalSubtitle"></p>
+      </div>
+      <div class="modal-body">
+        <div class="modal-stats">
+          <div class="stat-box">
+            <span class="stat-label">Режим</span>
+            <span class="stat-value" id="modalModeStat">Екі ойыншы</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Жалпы жүрістер</span>
+            <span class="stat-value" id="modalMovesStat">0</span>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary-green" id="modalNewGameBtn">Қайта ойнау</button>
+          <button type="button" class="btn-secondary" id="modalInspectBtn">Тақтаны көру</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Drag Ghost Piece -->
+  <div class="drag-ghost hidden" id="dragGhost" aria-hidden="true"></div>
+
+  <script defer src="js/pieces.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/ai.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
